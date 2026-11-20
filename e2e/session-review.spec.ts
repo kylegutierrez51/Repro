@@ -15,14 +15,15 @@ test("reviews recorded evidence and summary", async ({ page }) => {
   await page.screenshot({ path: test.info().outputPath("desktop.png"), fullPage: true });
 });
 
-test("edits a report and previews generation honestly", async ({ page }) => {
+test("edits a report and opens the generated test preview", async ({ page }) => {
   await page.goto("/sessions/0012");
   await page.getByLabel("Bug title", { exact: true }).fill("Cart clears after changing shipping country");
   await page.getByLabel("What went wrong?", { exact: true }).fill("Changing to Canada removes the tote.");
   await page.getByLabel("Expected behavior", { exact: true }).fill("Keep the tote in the cart.");
+  await expect(page.getByText(/no AI request is made/)).toBeVisible();
   await page.getByRole("button", { name: "Generate AI Test", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("AI test generation is not connected yet.");
-  await expect(page.getByLabel("Expected behavior", { exact: true })).toHaveValue("Keep the tote in the cart.");
+  await expect(page).toHaveURL(/\/sessions\/0012\/test$/);
+  await expect(page.getByRole("heading", { name: "Generated test", exact: true })).toBeVisible();
 });
 
 test("rejects whitespace-only report fields", async ({ page }) => {
