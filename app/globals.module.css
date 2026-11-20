@@ -1,0 +1,76 @@
+.root {
+  --background: #f5f7fb;
+  --foreground: #172b4d;
+  --font-ui: "Segoe UI Variable", "Segoe UI", sans-serif;
+
+  height: 100%;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.body {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-ui);
+}
+
+/* Scope shared defaults to the layout and keep their specificity low. */
+:where(.root, .root *, .root *::before, .root *::after) {
+  box-sizing: border-box;
+}
+
+:where(.body) :where(h1, h2, h3, h4, h5, h6, p, ol, ul, dl, dd, figure) {
+  margin: 0;
+}
+
+:where(.body) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+:where(.body) :where(button, input, select, textarea) {
+  margin: 0;
+  border: 0 solid;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+}
+
+:where(.body) button {
+  cursor: pointer;
+}
+
+:where(.body) button:disabled {
+  cursor: not-allowed;
+}
+
+:where(.body) :where(svg, img) {
+  display: block;
+  vertical-align: middle;
+}
+
+:where(.body) img {
+  max-width: 100%;
+  height: auto;
+}
+
+:where(.body) a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+:where(.body) :focus-visible {
+  outline: 3px solid #2457d6;
+  outline-offset: 4px;
+}
+
+.root ::selection {
+  background: #dbe6ff;
+  color: #172b4d;
+}
