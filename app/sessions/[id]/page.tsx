@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import SessionReview from "./session-review";
+
+export const metadata: Metadata = {
+  title: "Review recording | Repro",
+  description: "Review recorded actions and describe the bug before generating a regression test.",
+};
+
+export default async function SessionReviewPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <SessionReview key={id} sessionId={id} />;
+}
