@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SessionReview from "./session-review";
+import { decodeSessionId } from "../session-id";
 
 export const metadata: Metadata = {
   title: "Review recording | Repro",
@@ -12,5 +13,5 @@ export default async function SessionReviewPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <SessionReview key={id} sessionId={id} />;
+  return <SessionReview key={id} sessionId={decodeSessionId(id)} />;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ResultsWorkspace from "./results-workspace";
+import { decodeSessionId } from "../../session-id";
 import styles from "./results.module.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ type SessionResultsProps = {
 
 async function SessionResults({ params }: SessionResultsProps) {
   const { id } = await params;
-  return <ResultsWorkspace key={id} sessionId={id} />;
+  return <ResultsWorkspace key={id} sessionId={decodeSessionId(id)} />;
 }
 
 export default function SessionResultsPage({ params }: SessionResultsProps) {
