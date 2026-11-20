@@ -7,7 +7,8 @@
 .brandMark i:first-child { top: 0; left: 0; }
 .brandMark i:last-child { right: 0; bottom: 0; background: #fff; }
 .navigation { display: flex; gap: 28px; font-size: 14px; }
-.navigation button { color: #65758c; }
+.navigation a { display: inline-flex; align-items: center; min-height: 44px; color: #526581; }
+.navigation a:hover { color: #2457d6; }
 .navigation span { margin-left: 6px; }
 .main { max-width: 1320px; padding: 30px 52px 28px; margin: auto; }
 .breadcrumb { display: flex; align-items: baseline; gap: 12px; margin-bottom: 26px; font-size: 13px; overflow-wrap: anywhere; }

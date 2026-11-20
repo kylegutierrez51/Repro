@@ -79,12 +79,12 @@ export default function ResultsWorkspace({ sessionId }: { sessionId: string }) {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}>
+          <Link href="/dashboard" className={styles.brand} aria-label="Repro home">
             <span className={styles.brandMark} aria-hidden="true"><i /><i /></span>
             Repro
-          </span>
+          </Link>
           <nav aria-label="Main navigation">
-            <button disabled title="Dashboard is not available yet">Dashboard</button>
+            <Link href="/dashboard">Dashboard</Link>
           </nav>
         </div>
       </header>

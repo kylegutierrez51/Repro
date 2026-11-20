@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import styles from "./review.module.css";
 
@@ -20,9 +21,9 @@ const initialReport = {
 type ReportField = keyof typeof initialReport;
 
 export default function SessionReview({ sessionId }: { sessionId: string }) {
+  const router = useRouter();
   const [report, setReport] = useState(initialReport);
   const [invalidFields, setInvalidFields] = useState<ReportField[]>([]);
-  const [preview, setPreview] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const observedRef = useRef<HTMLTextAreaElement>(null);
   const expectedRef = useRef<HTMLTextAreaElement>(null);
@@ -30,34 +31,32 @@ export default function SessionReview({ sessionId }: { sessionId: string }) {
   function updateField(field: ReportField, value: string) {
     setReport(previous => ({ ...previous, [field]: value }));
     setInvalidFields(previous => previous.filter(item => item !== field));
-    setPreview(false);
   }
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const invalid = (Object.keys(report) as ReportField[]).filter(field => !report[field].trim());
     setInvalidFields(invalid);
-    setPreview(false);
     if (invalid.length) {
       const refs = { title: titleRef, observed: observedRef, expected: expectedRef };
       refs[invalid[0]].current?.focus();
       return;
     }
-    setPreview(true);
+    router.push(`/sessions/${encodeURIComponent(sessionId)}/test`);
   }
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</span>
-          <button disabled title="Dashboard is not available yet">Dashboard</button>
+          <Link href="/dashboard" className={styles.brand} aria-label="Repro home"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</Link>
+          <nav className={styles.navigation} aria-label="Main navigation"><Link href="/dashboard">Dashboard</Link></nav>
         </div>
       </header>
 
       <main className={styles.main}>
         <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-          <span className={styles.unavailable}>Dashboard</span>
+          <Link href="/dashboard">Dashboard</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">Session #{sessionId}</span>
         </nav>
@@ -136,13 +135,12 @@ export default function SessionReview({ sessionId }: { sessionId: string }) {
             </ul>
           </section>
 
-          {preview && <div role="status" className={styles.preview}><strong>AI test generation is not connected yet.</strong><p>Your bug details remain here for editing. No test has been generated.</p></div>}
 
           <footer className={styles.actions}>
             <div><Link href="/sessions/new" className={styles.backLink}><span aria-hidden="true">←</span>Back to Recording</Link><p>Opens a new recording.</p></div>
             <button type="submit" className={styles.primaryButton}>Generate AI Test<span aria-hidden="true">✦</span></button>
           </footer>
-          <p className={styles.previewNote}>Sample recording. Edits stay on this page until you reload or leave.</p>
+          <p className={styles.previewNote}>Frontend preview. Generate AI Test opens a sample test; no AI request is made. Edits stay on this page until you leave.</p>
         </form>
       </main>
     </div>

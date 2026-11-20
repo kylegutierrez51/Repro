@@ -19,7 +19,8 @@
 .brandMark i { position: absolute; width: 17px; height: 21px; border: 3px solid var(--blue); border-radius: 5px; }
 .brandMark i:first-child { top: 0; left: 0; }
 .brandMark i:last-child { right: 0; bottom: 0; background: var(--surface); }
-.header nav button { min-height: 44px; color: #6b7890; font-size: 14px; }
+.header nav a { display: inline-flex; align-items: center; min-height: 44px; color: #526581; font-size: 14px; }
+.header nav a:hover { color: #2457d6; }
 .main { max-width: 1440px; margin: auto; padding: 26px 52px 28px; }
 .loading { padding: 52px 20px; text-align: center; color: #526581; font-size: 14px; }
 .breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 25px; color: var(--muted); font-size: 12px; }

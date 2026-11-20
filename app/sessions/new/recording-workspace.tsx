@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import styles from "./recording.module.css";
 import { useEffect, useRef, useState } from "react";
 import DemoShop, { type DemoEvent } from "./demo-shop";
@@ -82,9 +83,9 @@ export default function RecordingWorkspace() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</span>
+          <Link href="/dashboard" className={styles.brand} aria-label="Repro home"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</Link>
           <nav aria-label="Main navigation">
-            <button disabled title="Dashboard is not available yet">Dashboard</button>
+            <Link href="/dashboard">Dashboard</Link>
           </nav>
         </div>
       </header>
@@ -175,10 +176,11 @@ export default function RecordingWorkspace() {
             <div><dt>Recorded events</dt><dd>{events.length}</dd></div>
             <div><dt>Duration</dt><dd>{formatDuration(elapsedSeconds)}</dd></div>
           </dl>
-          <p className={styles.previewNotice}>Session review is not connected yet.</p>
-          <p className={styles.dialogNote}>This preview keeps your recording here until you reload or leave the page.</p>
+          <p className={styles.previewNotice}>Continue to the sample session review.</p>
+          <p className={styles.dialogNote}>The next pages use sample data. Your captured steps stay here until you leave this recording.</p>
           <div className={styles.dialogActions}>
-            <button className={styles.primaryButton} onClick={() => completionDialogRef.current?.close()}>Back to recording</button>
+            <button className={styles.discardButton} onClick={() => completionDialogRef.current?.close()}>Back to recording</button>
+            <Link href="/sessions/0012" className={styles.primaryButton} onNavigate={() => completionDialogRef.current?.close()}>Review recording</Link>
           </div>
         </dialog>
       </main>

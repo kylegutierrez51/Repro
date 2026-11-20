@@ -64,8 +64,8 @@ export default function GeneratedTest({ sessionId }: { sessionId: string }) {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</span>
-          <nav aria-label="Main navigation"><button disabled title="Dashboard is not available yet">Dashboard</button></nav>
+          <Link href="/dashboard" className={styles.brand} aria-label="Repro home"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</Link>
+          <nav aria-label="Main navigation"><Link href="/dashboard">Dashboard</Link></nav>
         </div>
       </header>
 

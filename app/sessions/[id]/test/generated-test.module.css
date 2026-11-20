@@ -6,7 +6,8 @@
 .brandMark i { position: absolute; width: 17px; height: 21px; border: 3px solid #2457d6; border-radius: 5px; }
 .brandMark i:first-child { top: 0; left: 0; }
 .brandMark i:last-child { bottom: 0; right: 0; background: #fff; }
-.header nav button { color: #6b7890; font-size: 14px; }
+.header nav a { display: inline-flex; align-items: center; min-height: 44px; color: #526581; font-size: 14px; }
+.header nav a:hover { color: #2457d6; }
 .main { max-width: 1224px; margin: auto; padding: 32px 52px 28px; }
 .backLink { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: #526581; max-width: 100%; overflow-wrap: anywhere; }
 .backLink:hover { color: #2457d6; }

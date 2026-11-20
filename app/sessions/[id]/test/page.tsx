@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import GeneratedTest from "./generated-test";
+import { decodeSessionId } from "../../session-id";
 import styles from "./generated-test.module.css";
 
 export const metadata: Metadata = {
@@ -12,14 +13,7 @@ type SessionPageProps = { params: Promise<{ id: string }> };
 
 async function SessionTest({ params }: SessionPageProps) {
   const { id } = await params;
-  // This Next.js build supplies the encoded path segment as the param value.
-  let sessionId = id;
-  try {
-    sessionId = decodeURIComponent(id);
-  } catch {
-    // Keep malformed escapes readable; the client safely encodes link targets.
-  }
-  return <GeneratedTest sessionId={sessionId} />;
+  return <GeneratedTest sessionId={decodeSessionId(id)} />;
 }
 
 export default function GeneratedTestPage({ params }: SessionPageProps) {
