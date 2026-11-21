@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import styles from "./dashboard.module.css";
+import ThemeToggle from "../theme-toggle";
 
 type Session = {
   id: string;
@@ -67,6 +68,7 @@ export default function Dashboard() {
             Repro
           </Link>
           <nav aria-label="Main navigation">
+            <ThemeToggle />
             <Link className={styles.currentNav} href="/dashboard" aria-current="page">Dashboard</Link>
           </nav>
         </div>
