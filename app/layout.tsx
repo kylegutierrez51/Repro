@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import styles from "./globals.module.css";
+import { ThemeProvider } from "./theme-provider";
+
+const themeBootstrap = `(function(){try{var t=localStorage.getItem("repro-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}})()`;
 
 export const metadata: Metadata = {
   title: "Repro",
@@ -8,8 +11,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={styles.root}>
-      <body className={styles.body}>{children}</body>
+    <html lang="en" className={styles.root} data-theme="dark" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
+      <body className={styles.body}><ThemeProvider>{children}</ThemeProvider></body>
     </html>
   );
 }

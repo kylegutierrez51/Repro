@@ -1,5 +1,7 @@
 "use client";
 
+import ThemeToggle from "../../../theme-toggle";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./results.module.css";
@@ -84,6 +86,7 @@ export default function ResultsWorkspace({ sessionId }: { sessionId: string }) {
             Repro
           </Link>
           <nav aria-label="Main navigation">
+            <ThemeToggle />
             <Link href="/dashboard">Dashboard</Link>
           </nav>
         </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import ThemeToggle from "../../../theme-toggle";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./generated-test.module.css";
@@ -65,7 +67,7 @@ export default function GeneratedTest({ sessionId }: { sessionId: string }) {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/dashboard" className={styles.brand} aria-label="Repro home"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span>Repro</Link>
-          <nav aria-label="Main navigation"><Link href="/dashboard">Dashboard</Link></nav>
+          <nav aria-label="Main navigation"><ThemeToggle /><Link href="/dashboard">Dashboard</Link></nav>
         </div>
       </header>
 

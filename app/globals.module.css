@@ -1,6 +1,33 @@
 .root {
-  --background: #f5f7fb;
-  --foreground: #172b4d;
+  color-scheme: dark;
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+  --surface: #182235;
+  --surface-muted: #1d293d;
+  --surface-hover: #25344d;
+  --surface-disabled: #29364a;
+  --muted: #a6b5cb;
+  --subtle: #95a6bf;
+  --border: #334155;
+  --border-subtle: #2c3a50;
+  --border-strong: #526785;
+  --accent: #8bacff;
+  --accent-surface: #243859;
+  --primary: #2457d6;
+  --primary-hover: #1d48b5;
+  --on-primary: #fff;
+  --success: #88d4af;
+  --success-surface: #193a31;
+  --success-border: #35634e;
+  --danger: #ffa1b3;
+  --danger-surface: #3e2534;
+  --danger-border: #744053;
+  --danger-fill: #b52a42;
+  --danger-fill-hover: #982039;
+  --shadow: #00000024;
+  --shadow-strong: #00000066;
+  --backdrop: #00000099;
+  --art-surface: #d1ddeb;
   --font-ui: "Segoe UI Variable", "Segoe UI", sans-serif;
 
   height: 100%;
@@ -8,6 +35,35 @@
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f5f7fb;
+  --foreground: #172b4d;
+  --surface: #fff;
+  --surface-muted: #fafbfd;
+  --surface-hover: #f0f4ff;
+  --surface-disabled: #dfe5ef;
+  --muted: #526581;
+  --subtle: #65758c;
+  --border: #dce3ee;
+  --border-subtle: #e2e7ef;
+  --border-strong: #8ba3cf;
+  --accent: #2457d6;
+  --accent-surface: #eaf0ff;
+  --success: #237454;
+  --success-surface: #eef7f2;
+  --success-border: #cfe4d8;
+  --danger: #b4233b;
+  --danger-surface: #fff0f3;
+  --danger-border: #e5bfc6;
+  --danger-fill: #c63348;
+  --danger-fill-hover: #a72739;
+  --shadow: #172b4d05;
+  --shadow-strong: #172b4d24;
+  --backdrop: #172b4d65;
+  --art-surface: #e9eff5;
 }
 
 .body {
@@ -66,11 +122,11 @@
 }
 
 :where(.body) :focus-visible {
-  outline: 3px solid #2457d6;
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 
 .root ::selection {
-  background: #dbe6ff;
-  color: #172b4d;
+  background: var(--accent-surface);
+  color: var(--foreground);
 }
