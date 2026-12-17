@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import styles from "./dashboard.module.css";
-import ThemeToggle from "../theme-toggle";
+import ThemeToggle from "../theme/theme-toggle";
 
 type Session = {
   id: string;

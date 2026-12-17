@@ -1,6 +1,6 @@
 "use client";
 
-import ThemeToggle from "../../theme-toggle";
+import ThemeToggle from "../../theme/theme-toggle";
 
 import Link from "next/link";
 import styles from "./recording.module.css";
@@ -147,7 +147,7 @@ export default function RecordingWorkspace() {
                 <span aria-hidden="true" />{isRecording ? "Listening for your next action" : "Capture stopped. Resume to add steps."}
               </div>
             </aside>
-            
+
           </div>
         </div>
 
