@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import ResultsWorkspace from "./results-workspace";
-import { decodeSessionId } from "../../session-id";
+import ResultsWorkspace from "./ResultsWorkspace";
+import { decodeSessionId } from "@/lib/session-id";
 import styles from "./results.module.css";
 
 export const metadata: Metadata = {

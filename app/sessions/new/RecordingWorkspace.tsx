@@ -1,11 +1,11 @@
 "use client";
 
-import ThemeToggle from "../../theme-toggle";
+import ThemeToggle from "@/app/theme/ThemeToggle";
 
 import Link from "next/link";
 import styles from "./recording.module.css";
 import { useEffect, useRef, useState } from "react";
-import DemoShop, { type DemoEvent } from "./demo-shop";
+import DemoShop, { type DemoEvent } from "./DemoShop";
 
 type CapturedEvent = DemoEvent & { id: string; elapsedSeconds: number };
 type RecordingClock = { elapsedMs: number; startedAt: number | null };
@@ -147,7 +147,7 @@ export default function RecordingWorkspace() {
                 <span aria-hidden="true" />{isRecording ? "Listening for your next action" : "Capture stopped. Resume to add steps."}
               </div>
             </aside>
-            
+
           </div>
         </div>
 

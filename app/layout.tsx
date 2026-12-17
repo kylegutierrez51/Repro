@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import styles from "./globals.module.css";
-import { ThemeProvider } from "./theme-provider";
+import { ThemeProvider } from "./theme/ThemeProvider";
 
 const themeBootstrap = `(function(){try{var t=localStorage.getItem("repro-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}})()`;
 

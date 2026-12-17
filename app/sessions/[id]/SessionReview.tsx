@@ -1,6 +1,6 @@
 "use client";
 
-import ThemeToggle from "../../theme-toggle";
+import ThemeToggle from "@/app/theme/ThemeToggle";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
