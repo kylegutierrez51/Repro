@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import RecordingWorkspace from "./recording-workspace";
+import RecordingWorkspace from "./RecordingWorkspace";
 
 export const metadata: Metadata = {
   title: "New recording | Repro",

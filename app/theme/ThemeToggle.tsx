@@ -1,6 +1,6 @@
 "use client";
 
-import { useTheme } from "./theme-provider";
+import { useTheme } from "./ThemeProvider";
 import styles from "./theme-toggle.module.css";
 
 export default function ThemeToggle() {

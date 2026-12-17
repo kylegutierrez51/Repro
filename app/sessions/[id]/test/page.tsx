@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import GeneratedTest from "./generated-test";
-import { decodeSessionId } from "../../session-id";
+import GeneratedTest from "./GeneratedTest";
+import { decodeSessionId } from "@/lib/session-id";
 import styles from "./generated-test.module.css";
 
 export const metadata: Metadata = {

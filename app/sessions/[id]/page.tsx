@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import SessionReview from "./session-review";
-import { decodeSessionId } from "../session-id";
+import SessionReview from "./SessionReview";
+import { decodeSessionId } from "@/lib/session-id";
 
 export const metadata: Metadata = {
   title: "Review recording | Repro",
