@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// SESSION
+// ─────────────────────────────────────────────
+
+model RecordingSession {
+  id  String @id @default(cuid())
+  durationMs  Int
+  events  Json
+  tests TestVersion[]
+  generationAttempts  GenerationAttempt[]
+  bugReport BugReport?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt  
+}
+
+model BugReport {
+  id  String @id @default(cuid())
+  title String
+  observedBehavior  String
+  expectedBehavior String
+
+  sessionId  String @unique
+  session  RecordingSession @relation(fields: [sessionId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+// ─────────────────────────────────────────────
+// TEST
+// ─────────────────────────────────────────────
+
+model TestVersion {
+  id  String @id @default(cuid())
+  createdAt DateTime @default(now())
+  version   Int
+
+  name  String
+  description String
+  specification Json
+  compiledCode  String
+
+  generationAttempt GenerationAttempt?
+
+  sessionId String
+  session RecordingSession @relation(fields: [sessionId], references: [id])
+
+  executions ExecutionResult[]
+  
+
+  @@unique([sessionId, version])
+}
+
+// ─────────────────────────────────────────────
+// EXECUTION
+// ─────────────────────────────────────────────
+
+enum ExecutionOutcome {
+  BUG_REPRODUCED
+  NOT_REPRODUCED
+  EXECUTION_ERROR
+}
+
+model ExecutionResult {
+  id  String @id @default(cuid())
+  completedAt  DateTime @default(now())
+  durationMs  Int
+  outcome ExecutionOutcome
+
+  steps Json
+  assertionFailure Json
+  executionError  String?
+
+  testVersionId String
+  testVersion TestVersion @relation(fields: [testVersionId], references: [id])
+}
+
+// ─────────────────────────────────────────────
+// CLAUDE
+// ─────────────────────────────────────────────
+
+model GenerationAttempt {
+  id  String @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  model String
+  promptVersion String
+
+  inputTokens Int?
+  outputTokens  Int?
+  latencyMs Int?
+
+  schemaValid Boolean?
+  error String?
+
+  inputSnapshot Json
+
+  sessionId String
+  session RecordingSession @relation(fields: [sessionId], references: [id])
+
+  testVersionId String @unique
+  testVersion TestVersion @relation(fields: [testVersionId], references: [id])
+}
