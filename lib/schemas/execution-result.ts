@@ -7,7 +7,7 @@ export type ExecutionOutcome =
 
 export interface ExecutionStep {
   stepNumber: number;
-  descrption: string;
+  description: string;
   status: "passed" | "failed" | "skipped";
   durationMs: number;
 }
