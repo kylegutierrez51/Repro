@@ -4,10 +4,11 @@ import ThemeToggle from "@/app/theme/ThemeToggle";
 
 import Link from "next/link";
 import styles from "./recording.module.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useActionState } from "react";
 import DemoShop from "./DemoShop";
 import { EventPayload, RecordedEvent } from "@/lib/schemas/recording";
 import Event from "./Event";
+import { createRecordingSession } from "@/lib/actions/session";
 
 type RecordingClock = { elapsedMs: number; startedAt: number | null };
 
@@ -42,6 +43,15 @@ export default function RecordingWorkspace() {
   const captureButtonRef = useRef<HTMLButtonElement>(null);
   const currentPageRef = useRef("Product page");
   const clockRef = useRef<RecordingClock>({ elapsedMs: 0, startedAt: null });
+  const [state, formAction, isPending] = useActionState(
+    async () => {
+      return createRecordingSession({
+        events,
+        durationMs: recordedMilliseconds(clockRef.current)
+      });
+    },
+    null
+  );
 
   useEffect(() => {
     if (!isRecording) return;
@@ -181,10 +191,30 @@ export default function RecordingWorkspace() {
           </dl>
           <p className={styles.previewNotice}>Continue to the sample session review.</p>
           <p className={styles.dialogNote}>The next pages use sample data. Your captured steps stay here until you leave this recording.</p>
-          <div className={styles.dialogActions}>
-            <button className={styles.discardButton} onClick={() => completionDialogRef.current?.close()}>Back to recording</button>
-            <Link href="/sessions/0012" className={styles.primaryButton} onNavigate={() => completionDialogRef.current?.close()}>Review recording</Link>
-          </div>
+          <form action={formAction}>
+            {state?.error && (
+              <p role="alert">{state.error}</p>
+            )}
+
+            <div className={styles.dialogActions}>
+              <button
+                type="button"
+                className={styles.discardButton}
+                disabled={isPending}
+                onClick={() => completionDialogRef.current?.close()}
+              >
+                Back to recording
+              </button>
+
+              <button
+                type="submit"
+                className={styles.primaryButton}
+                disabled={isPending}
+              >
+                {isPending ? "Saving recording..." : "Review recording"}
+              </button>
+            </div>
+          </form>
         </dialog>
       </main>
     </div>
