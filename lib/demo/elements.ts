@@ -26,6 +26,14 @@ export const demoElements = {
     allowedActions: ["click"],
     allowedAssertions: ["visible"],
   },
+  
+  "cart-button": {
+    testId: "cart-button",
+    label: "Cart",
+    role: "button",
+    allowedActions: ["click"],
+    allowedAssertions: ["visible"],
+  },
 
   "shipping-country": {
     testId: "shipping-country",

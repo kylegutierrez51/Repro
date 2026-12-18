@@ -1,21 +1,23 @@
 import { BugReport } from "./bug-report";
+import type { DemoElementId } from "../demo/elements";
 
-export type RecordedEvent = {
-  id: string;
-  timestampMs: number;
-} & (
+export type EventPayload = 
+  | {
+      type: "view"
+      view: string;
+    }
   | {
       type: "click";
-      target: string;
+      target: DemoElementId;
     }
   | {
       type: "fill";
-      target: string;
+      target: DemoElementId;
       value: string;
     }
   | {
       type: "select";
-      target: string;
+      target: DemoElementId;
       value: string;
     }
   | {
@@ -24,11 +26,16 @@ export type RecordedEvent = {
     }
   | {
       type: "observation";
-      target: string;
+      target: DemoElementId;
       previousValue: string;
       currentValue: string;
     }
-);
+
+
+export type RecordedEvent = {
+  id: string;
+  timestampMs: number;
+} & EventPayload;
 
 export interface RecordingSession {
   id: string;

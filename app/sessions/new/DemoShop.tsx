@@ -1,13 +1,8 @@
 import styles from "./recording.module.css";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { EventPayload } from "@/lib/schemas/recording";
 
-export type DemoEvent = {
-  kind: "navigation" | "click" | "change" | "observation";
-  title: string;
-  detail?: string;
-};
-
-type DemoShopProps = { onEvent: (event: DemoEvent) => void; resetKey: number };
+type DemoShopProps = { onEvent: (event: EventPayload) => void; resetKey: number };
 
 export default function DemoShop({ onEvent, resetKey }: DemoShopProps) {
   return <Shop key={resetKey} onEvent={onEvent} />;
@@ -17,27 +12,39 @@ function Shop({ onEvent }: Pick<DemoShopProps, "onEvent">) {
   const [cartCount, setCartCount] = useState(0);
   const [isCheckout, setIsCheckout] = useState(false);
   const [country, setCountry] = useState("United States");
+  const previousCartCount = useRef(cartCount);
+
+  useEffect(() => {
+    if (previousCartCount.current === cartCount) {
+      return;
+    }
+
+    onEvent({
+      type: "observation",
+      target: "cart-count",
+      previousValue: String(previousCartCount.current),
+      currentValue: String(cartCount)
+    });
+
+    previousCartCount.current = cartCount;
+  }, [cartCount, onEvent])
 
   function addToCart() {
-    const nextCount = cartCount + 1;
-    setCartCount(nextCount);
-    onEvent({ kind: "click", title: "Clicked Add to cart", detail: "Everyday canvas tote" });
-    onEvent({ kind: "observation", title: "Cart count changed", detail: `${cartCount} → ${nextCount} items` });
+    onEvent({ type: "click", target: "add-to-cart" });
+    setCartCount(prev => prev + 1);
   }
 
-  function openCheckout() {
+  function openCheckout(target: "checkout" | "cart-button") {
+    onEvent({ type: "click", target });
     setIsCheckout(true);
-    onEvent({ kind: "navigation", title: "Opened checkout", detail: `${cartCount} ${cartCount === 1 ? "item" : "items"} in cart` });
   }
 
   function changeCountry(value: string) {
+    onEvent({ type: "select", target: "shipping-country", value });
     setCountry(value);
-    onEvent({ kind: "change", title: "Changed shipping country", detail: value });
-    // Intentional demo defect: changing country incorrectly clears the cart.
+
+    // Intentional demo defect
     setCartCount(0);
-    if (cartCount > 0) {
-      onEvent({ kind: "observation", title: "Cart count changed", detail: `${cartCount} → 0 items after country change` });
-    }
   }
 
   return (
@@ -49,19 +56,19 @@ function Shop({ onEvent }: Pick<DemoShopProps, "onEvent">) {
       <div className={styles.shop}>
         <header className={styles.shopHeader}>
           <span className={styles.shopBrand}>DemoShop<span aria-hidden="true">.</span></span>
-          <button className={styles.cart} onClick={openCheckout}>Cart ({cartCount})</button>
+          <button className={styles.cart} data-testid="cart-button" onClick={() => openCheckout("cart-button")}>Cart (<span data-testid="cart-count">{cartCount}</span>)</button>
         </header>
         {isCheckout ? (
           <div className={styles.checkout}>
             <button className={styles.backButton} onClick={() => {
               setIsCheckout(false);
-              onEvent({ kind: "navigation", title: "Opened product page", detail: "Everyday canvas tote" });
+              onEvent({ type: "navigation", path: "products" });
             }}>← Back to product</button>
             <h2>Checkout</h2>
             <p className={styles.checkoutIntro}>One last stop before the everyday.</p>
             <div className={styles.orderLine}><span>Everyday canvas tote <small>Quantity: {cartCount}</small></span><strong>${(cartCount * 29.99).toFixed(2)}</strong></div>
             <label className={styles.countryLabel} htmlFor="shipping-country">Shipping country</label>
-            <select id="shipping-country" className={styles.countrySelect} value={country} onChange={event => changeCountry(event.target.value)}>
+            <select id="shipping-country" className={styles.countrySelect} data-testid="shipping-country" value={country} onChange={event => changeCountry(event.target.value)}>
               <option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option>
             </select>
             {cartCount === 0 && <p className={styles.emptyCart} role="status">Your cart is empty. Return to the product to add an item.</p>}
@@ -89,8 +96,8 @@ function Shop({ onEvent }: Pick<DemoShopProps, "onEvent">) {
             <p className={styles.productDescription}>A little room for everything. Durable cotton canvas, a handy inside pocket, and an easy shoulder fit.</p>
             <p className={styles.price}>$29.99 <span>USD</span></p>
             <div className={styles.colorChoice}><span aria-hidden="true" /> Coastal blue</div>
-            <button className={styles.shopPrimary} onClick={addToCart}>Add to cart</button>
-            <button className={styles.shopSecondary} onClick={openCheckout}>Checkout</button>
+            <button className={styles.shopPrimary} data-testid="add-to-cart" onClick={addToCart}>Add to cart</button>
+            <button className={styles.shopSecondary} onClick={() => openCheckout("checkout")}>Checkout</button>
             <p className={styles.shopNote}>A small shop. A reproducible bug.</p>
           </div>
         </div>}
