@@ -5,17 +5,22 @@ import ThemeToggle from "@/app/theme/ThemeToggle";
 import Link from "next/link";
 import styles from "./recording.module.css";
 import { useEffect, useRef, useState } from "react";
-import DemoShop, { type DemoEvent } from "./DemoShop";
+import DemoShop from "./DemoShop";
+import { EventPayload, RecordedEvent } from "@/lib/schemas/recording";
+import Event from "./Event";
 
-type CapturedEvent = DemoEvent & { id: string; elapsedSeconds: number };
 type RecordingClock = { elapsedMs: number; startedAt: number | null };
 
-function recordedSeconds(clock: RecordingClock) {
+function recordedMilliseconds(clock: RecordingClock) {
   const activeMs = clock.startedAt === null ? 0 : performance.now() - clock.startedAt;
-  return Math.floor((clock.elapsedMs + activeMs) / 1000);
+  return Math.floor(clock.elapsedMs + activeMs);
 }
 
-function formatDuration(seconds: number) {
+function recordedSeconds(clock: RecordingClock) {
+  return Math.floor(recordedMilliseconds(clock) / 1000);
+}
+
+export function formatDuration(seconds: number) {
   return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
 }
 
@@ -23,8 +28,13 @@ export default function RecordingWorkspace() {
   const [isRecording, setIsRecording] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [resetKey, setResetKey] = useState(0);
-  const [events, setEvents] = useState<CapturedEvent[]>([
-    { id: "initial", kind: "navigation", title: "Opened product page", detail: "Everyday canvas tote", elapsedSeconds: 0 },
+  const [events, setEvents] = useState<RecordedEvent[]>([
+    {
+      id: "initial",
+      type: "view",
+      view: "product",
+      timestampMs: 0
+    }
   ]);
   const listRef = useRef<HTMLOListElement>(null);
   const discardDialogRef = useRef<HTMLDialogElement>(null);
@@ -44,10 +54,9 @@ export default function RecordingWorkspace() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [events.length]);
 
-  function recordEvent(event: DemoEvent) {
-    if (event.kind === "navigation") currentPageRef.current = event.title === "Opened checkout" ? "Checkout" : "Product page";
+  function recordEvent(event: EventPayload) {
     if (!isRecording) return;
-    const captured = { ...event, id: crypto.randomUUID(), elapsedSeconds: recordedSeconds(clockRef.current) };
+    const captured = { ...event, id: crypto.randomUUID(), timestampMs: recordedMilliseconds(clockRef.current) };
     setEvents(previous => [...previous, captured]);
   }
 
@@ -57,7 +66,7 @@ export default function RecordingWorkspace() {
       return;
     }
     if (!isRecording && events.length === 0) {
-      setEvents([{ id: crypto.randomUUID(), kind: "navigation", title: currentPageRef.current === "Checkout" ? "Opened checkout" : "Opened product page", detail: "Recording started on this page", elapsedSeconds: 0 }]);
+      setEvents([{ id: "initial", type: "view", view: "product", timestampMs: 0 }]);
     }
     clockRef.current.startedAt = performance.now();
     setIsRecording(true);
@@ -130,16 +139,7 @@ export default function RecordingWorkspace() {
               </div>
               <ol ref={listRef} aria-label="Recorded events" className={styles.eventList} tabIndex={0}>
                 {events.map((event, index) => (
-                  <li key={event.id}>
-                    <span className={`${styles.eventNumber} ${event.kind === "observation" ? styles.observationNumber : ""}`}>
-                      {index + 1}
-                    </span>
-                    <div>
-                      <div className={styles.eventTitle}>{event.title}</div>
-                      {event.detail && <p>{event.detail}</p>}
-                      <time>{formatDuration(event.elapsedSeconds)}</time>
-                    </div>
-                  </li>
+                  <Event key={index} event={event} index={index} />
                 ))}
               </ol>
               {events.length === 0 && <p className={styles.emptyEvents}>No recorded steps yet. Start recording, then interact with the demo shop.</p>}
