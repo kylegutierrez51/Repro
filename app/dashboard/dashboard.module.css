@@ -49,6 +49,7 @@
 .reproduced { color: var(--success); background: var(--success-surface); }
 .error { color: var(--danger); background: var(--danger-surface); }
 .draft { color: var(--muted); background: var(--surface-muted); }
+.generated { color: var(--accent); background: var(--accent-surface); }
 .action a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 7px 8px; color: var(--accent); font-size: 13px; font-weight: 600; border-radius: 4px; }
 .action a:hover { background: var(--accent-surface); }
 .action svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.5; }
@@ -58,10 +59,9 @@
 .pagination button, .resetFilters { min-height: 38px; padding: 8px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; color: var(--foreground); font-size: 12px; font-weight: 500; }
 .pagination button:hover:not(:disabled), .resetFilters:hover { border-color: var(--border-strong); background: var(--accent-surface); }
 .pagination button:disabled { color: var(--subtle); border-color: var(--border); background: var(--surface-muted); }
-.demoNote { margin-top: 42px; color: var(--subtle); text-align: center; font-size: 12px; }
-.emptyState { text-align: center; }
-.table .emptyState { padding: 48px 24px; }
-.emptyState strong { display: block; font-size: 16px; font-weight: 600; }
+.emptyState { text-align: center; padding: 48px 24px; }
+.intro + .emptyState { margin-top: 32px; }
+.emptyState strong, .emptyState h2 { display: block; font-size: 16px; font-weight: 600; }
 .emptyState p { margin: 8px auto 18px; max-width: 45ch; color: var(--muted); font-size: 13px; }
 .skipLink { position: absolute; left: 20px; top: -100px; padding: 10px 16px; z-index: 10; background: var(--surface); border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; }
 .skipLink:focus { top: 14px; }
@@ -93,6 +93,5 @@
   .tableFooter { flex-direction: column; align-items: stretch; gap: 16px; }
   .tableFooter > p { text-align: center; }
   .pagination { justify-content: space-between; gap: 12px; }
-  .demoNote { margin: 30px auto 0; max-width: 36ch; line-height: 1.7; }
 }
 .header nav { display: flex; align-items: center; gap: 16px; }
