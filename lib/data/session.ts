@@ -1,23 +1,29 @@
-import type { ExecutionOutcome, RecordingSession } from "@/generated/prisma/client";
+import type { ExecutionOutcome } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isRecordedEvent } from "@/lib/schemas/recording";
 
-export async function getRecordingSession(id: string): Promise<RecordingSession | { error: string }> {
-  let session;
+export async function getRecordingSession(id: string) {
   try {
-    session = await prisma.recordingSession.findFirst({
-      where: {
-        id
-      }
+    const session = await prisma.recordingSession.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        sessionNumber: true,
+        durationMs: true,
+        events: true,
+        bugReport: { select: { title: true, observedBehavior: true, expectedBehavior: true } },
+      },
     });
-
-    if (!session) return { error: "Recording session does not exist."}
-    return session;
-    
+    if (!session) return null;
+    const { events } = session;
+    if (!Array.isArray(events) || !events.every(isRecordedEvent)) {
+      return { error: "This recording contains unreadable events." };
+    }
+    return { ...session, events };
   } catch (error: unknown) {
     console.error("Failed to fetch recording session:", error);
     return { error: "Failed to fetch recording. Please try again." };
   }
-  
 }
 
 const outcomeLabels = {
