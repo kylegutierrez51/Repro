@@ -1,7 +1,6 @@
 import styles from "./recording.module.css";
 import { RecordedEvent } from "@/lib/schemas/recording";
-import { formatDuration } from "./RecordingWorkspace";
-import { formatEvent } from "@/lib/demo/format-event";
+import { formatDuration, formatEvent } from "@/lib/demo/format-event";
 
 export default function Event({ event, index }: { event: RecordedEvent, index: number }) {
   const { title, detail } = formatEvent(event);

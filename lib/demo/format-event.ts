@@ -1,6 +1,10 @@
 import type { RecordedEvent } from "../schemas/recording";
 import { demoElements } from "./elements";
 
+export function formatDuration(seconds: number) {
+  return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+}
+
 interface FormattedEvent {
   title: string;
   detail?: string;
@@ -36,7 +40,7 @@ export function formatEvent(
       return {
         title: event.view === "product"
           ? "Opened product page"
-          : "Opened checkout"
+          : event.view === "checkout" ? "Opened checkout" : `Opened ${event.view}`
       };
 
     case "observation":
