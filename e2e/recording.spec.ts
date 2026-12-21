@@ -62,7 +62,7 @@ test("continues with a preserved local recording summary", async ({ page }) => {
   const count = await events.count();
   await page.getByRole("button", { name: "Stop & continue", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Recording ready" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review recording", exact: true })).toHaveAttribute("href", "/sessions/0012");
+  await expect(page.getByRole("button", { name: "Review recording", exact: true })).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(events).toHaveCount(count);
   await expect(page.getByRole("button", { name: "Stop & continue", exact: true })).toBeFocused();

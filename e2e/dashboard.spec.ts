@@ -1,27 +1,44 @@
 import { test, expect } from "@playwright/test";
 
-test("shows the session overview and route links", async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   await page.goto("/dashboard");
+  // Scope rows to the seeded recordings, even when other workers save drafts.
+  await page.getByRole("searchbox").fill("Example ");
+  await expect(page.getByRole("status")).toHaveText("8 sessions");
+});
+
+test("shows totals and routes by the latest test version and run", async ({ page }) => {
   await expect(page).toHaveTitle("Dashboard | Repro");
   await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Total sessions", { exact: true })).toHaveText("12");
-  await expect(page.getByLabel("Tests generated", { exact: true })).toHaveText("10");
-  await expect(page.getByLabel("Bugs reproduced", { exact: true })).toHaveText("8");
+  const total = await page.getByLabel("Total sessions", { exact: true }).innerText();
+  expect(Number(total)).toBeGreaterThanOrEqual(9);
+  await expect(page.getByLabel("Tests generated", { exact: true })).toHaveText("5");
+  await expect(page.getByLabel("Bugs reproduced", { exact: true })).toHaveText("1");
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
-  await expect(page.getByRole("link", { name: "New recording", exact: true })).toHaveAttribute("href", "/sessions/new");
-  await expect(page.getByRole("link", { name: "View Cart resets" })).toHaveAttribute("href", "/sessions/0012/results");
-  await expect(page.getByRole("link", { name: "View Missing error msg" })).toHaveAttribute("href", "/sessions/0010/results");
-  await expect(page.getByRole("link", { name: "View Checkout navigation" })).toHaveAttribute("href", "/sessions/0009");
-  await page.screenshot({ path: test.info().outputPath("dashboard-desktop.png"), fullPage: true });
+  for (const [number, status, suffix] of [
+    [8, "Bug reproduced", "/results"],
+    [7, "Execution error", "/results"],
+    [6, "Not reproduced", "/results"],
+    [5, "Test generated", "/test"],
+  ] as const) {
+    const row = page.getByRole("row").filter({ hasText: `Example ${number}` });
+    await expect(row).toContainText(status);
+    await expect(row.getByRole("link")).toHaveAttribute("href", `/sessions/example-${number}${suffix}`);
+  }
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("row").filter({ hasText: "Example 4" })).toContainText("Generation failed");
+  await expect(page.getByRole("link", { name: "View Example 4" })).toHaveAttribute("href", "/sessions/example-4");
+  await expect(page.getByRole("link", { name: "View Example 1" })).toHaveAttribute("href", "/sessions/example-1");
   await page.getByRole("link", { name: "New recording", exact: true }).click();
   await expect(page).toHaveURL(/\/sessions\/new$/);
   await expect(page.getByRole("heading", { name: "New recording", exact: true })).toBeVisible();
 });
 
 test("combines search and status and resets an empty result", async ({ page }) => {
-  await page.goto("/dashboard");
+  const search = page.getByRole("searchbox", { name: "Search sessions" });
+  const total = await page.getByLabel("Total sessions", { exact: true }).innerText();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("searchbox", { name: "Search sessions" }).fill("  CART RESETS  ");
+  await search.fill("  EXAMPLE 8  ");
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(2);
   await expect(page.getByText("Page 1 of 1", { exact: true })).toBeVisible();
   await page.getByLabel("Status", { exact: true }).selectOption("Draft");
@@ -30,30 +47,27 @@ test("combines search and status and resets an empty result", async ({ page }) =
   await expect(page.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
-  await expect(page.getByRole("searchbox", { name: "Search sessions" })).toHaveValue("");
+  await expect(search).toHaveValue("");
   await expect(page.getByLabel("Status", { exact: true })).toHaveValue("All");
-  await page.getByRole("searchbox", { name: "Search sessions" }).fill("#0010");
-  await expect(page.getByRole("table")).toContainText("Missing error msg");
-  await expect(page.getByLabel("Total sessions", { exact: true })).toHaveText("12");
+  await search.fill("#0007");
+  await expect(page.getByRole("table")).toContainText("Example 7");
+  await expect(page.getByLabel("Total sessions", { exact: true })).toHaveText(total);
 });
 
 test("paginates within boundaries and fits mobile", async ({ page }) => {
-  await page.goto("/dashboard");
   const previous = page.getByRole("button", { name: "Previous", exact: true });
   const next = page.getByRole("button", { name: "Next", exact: true });
   await expect(previous).toBeDisabled();
   await next.click();
-  await expect(page.getByText("Page 2 of 3", { exact: true })).toBeVisible();
-  await expect(page.getByRole("table")).not.toContainText("Cart resets");
-  await expect(page.getByRole("table")).toContainText("Shipping country clears cart");
-  await next.click();
+  await expect(page.getByText("Page 2 of 2", { exact: true })).toBeVisible();
+  await expect(page.getByRole("table")).not.toContainText("Example 8");
+  await expect(page.getByRole("table")).toContainText("Example 1");
   await expect(next).toBeDisabled();
-  await expect(page.getByRole("table")).toContainText("Required email accepts spaces");
   await previous.click();
-  await expect(page.getByText("Page 2 of 3", { exact: true })).toBeVisible();
+  await expect(page.getByText("Page 1 of 2", { exact: true })).toBeVisible();
   await page.getByLabel("Status", { exact: true }).selectOption("Draft");
   await expect(page.getByText("Page 1 of 1", { exact: true })).toBeVisible();
-  await expect(page.getByRole("table").getByRole("row")).toHaveCount(3);
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByLabel("Status", { exact: true }).selectOption("All");
   await expect(page.getByRole("link", { name: "New recording", exact: true })).toBeVisible();
@@ -63,12 +77,11 @@ test("paginates within boundaries and fits mobile", async ({ page }) => {
   await tableRegion.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => tableRegion.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
-  const viewLink = page.getByRole("link", { name: "View Cart resets" });
+  const viewLink = page.getByRole("link", { name: "View Example 8" });
   await viewLink.scrollIntoViewIfNeeded();
   await expect(viewLink).toBeInViewport();
   await next.click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole("searchbox", { name: "Search sessions" }).focus();
-  await page.keyboard.type("nothing matches");
+  await page.getByRole("searchbox").fill("nothing matches");
   await expect(page.getByRole("button", { name: "Reset filters" })).toBeVisible();
 });
