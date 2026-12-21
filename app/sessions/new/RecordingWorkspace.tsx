@@ -3,11 +3,13 @@
 import ThemeToggle from "@/app/theme/ThemeToggle";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./recording.module.css";
-import { useEffect, useRef, useState, useActionState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useActionState } from "react";
 import DemoShop from "./DemoShop";
 import { EventPayload, RecordedEvent } from "@/lib/schemas/recording";
 import Event from "./Event";
+import { formatDuration } from "@/lib/demo/format-event";
 import { createRecordingSession } from "@/lib/actions/session";
 
 type RecordingClock = { elapsedMs: number; startedAt: number | null };
@@ -21,11 +23,13 @@ function recordedSeconds(clock: RecordingClock) {
   return Math.floor(recordedMilliseconds(clock) / 1000);
 }
 
-export function formatDuration(seconds: number) {
-  return `${Math.floor(seconds / 60).toString().padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`;
+export default function RecordingWorkspace() {
+  // A new visit starts a fresh recording, while browser Back can restore work in progress.
+  const { bfcacheId } = useRouter();
+  return <Recorder key={bfcacheId} />;
 }
 
-export default function RecordingWorkspace() {
+function Recorder() {
   const [isRecording, setIsRecording] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [resetKey, setResetKey] = useState(0);
@@ -52,6 +56,16 @@ export default function RecordingWorkspace() {
     },
     null
   );
+
+  // Next can hide the recorder without unmounting its dialogs. Release modal focus on navigation.
+  useLayoutEffect(() => {
+    const completion = completionDialogRef.current;
+    const discard = discardDialogRef.current;
+    return () => {
+      completion?.close();
+      discard?.close();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isRecording) return;
@@ -149,7 +163,7 @@ export default function RecordingWorkspace() {
               </div>
               <ol ref={listRef} aria-label="Recorded events" className={styles.eventList} tabIndex={0}>
                 {events.map((event, index) => (
-                  <Event key={index} event={event} index={index} />
+                  <Event key={event.id} event={event} index={index} />
                 ))}
               </ol>
               {events.length === 0 && <p className={styles.emptyEvents}>No recorded steps yet. Start recording, then interact with the demo shop.</p>}
@@ -172,7 +186,6 @@ export default function RecordingWorkspace() {
           </div>
         </footer>
 
-        <p className={styles.sessionNote}>This is a frontend preview. Recordings stay in memory for this visit only.</p>
         <dialog ref={discardDialogRef} aria-labelledby="discard-title" aria-describedby="discard-description" className={styles.dialog} onClose={() => { if (events.length === 0) captureButtonRef.current?.focus(); }}>
           <h2 id="discard-title">Discard this recording?</h2>
           <p id="discard-description">Your recorded steps will be cleared and the demo shop will reset. You can start a new recording.</p>
@@ -184,13 +197,11 @@ export default function RecordingWorkspace() {
         <dialog ref={completionDialogRef} aria-labelledby="completion-title" aria-describedby="completion-description" className={styles.dialog}>
           <span className={styles.readyIcon} aria-hidden="true">✓</span>
           <h2 id="completion-title">Recording ready</h2>
-          <p id="completion-description">Your steps are captured for this visit. Next, you&apos;ll describe what went wrong and what should have happened.</p>
+          <p id="completion-description">Save your steps, then describe what went wrong and what should have happened.</p>
           <dl className={styles.summary}>
             <div><dt>Recorded events</dt><dd>{events.length}</dd></div>
             <div><dt>Duration</dt><dd>{formatDuration(elapsedSeconds)}</dd></div>
           </dl>
-          <p className={styles.previewNotice}>Continue to the sample session review.</p>
-          <p className={styles.dialogNote}>The next pages use sample data. Your captured steps stay here until you leave this recording.</p>
           <form action={formAction}>
             {state?.error && (
               <p role="alert">{state.error}</p>
