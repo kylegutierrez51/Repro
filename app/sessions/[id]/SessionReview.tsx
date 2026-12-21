@@ -3,48 +3,63 @@
 import ThemeToggle from "@/app/theme/ThemeToggle";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import { saveBugReport } from "@/lib/actions/session";
+import { formatDuration, formatEvent } from "@/lib/demo/format-event";
+import { demoElements } from "@/lib/demo/elements";
+import type { BugReport } from "@/lib/schemas/bug-report";
+import type { RecordedEvent } from "@/lib/schemas/recording";
 import styles from "./review.module.css";
 
-const recordedEvents = [
-  { title: "Clicked Add to Cart", detail: "Everyday canvas tote added", time: "00:02" },
-  { title: "Navigated to /checkout", detail: "Opened checkout with 1 item", time: "00:05" },
-  { title: "Selected Canada", detail: "Shipping country changed from United States", time: "00:09" },
-  { title: "Cart count changed to 0", detail: "The item disappeared after the country changed", time: "00:09" },
-];
-
-const initialReport = {
-  title: "Cart resets on country change",
-  observed: "The shopping cart becomes empty after changing the shipping country.",
-  expected: "Cart should retain all added items.",
+type ReportField = keyof BugReport;
+type ReviewSession = {
+  id: string;
+  sessionNumber: number;
+  events: RecordedEvent[];
+  durationMs: number;
+  bugReport: BugReport | null;
 };
 
-type ReportField = keyof typeof initialReport;
-
-export default function SessionReview({ sessionId }: { sessionId: string }) {
-  const router = useRouter();
-  const [report, setReport] = useState(initialReport);
+export default function SessionReview({ session }: { session: ReviewSession }) {
+  const { events } = session;
+  const observations = events.filter(event => event.type === "observation").length;
+  const [report, setReport] = useState<BugReport>(session.bugReport ?? {
+    title: "", observedBehavior: "", expectedBehavior: "",
+  });
+  const [pending, startTransition] = useTransition();
+  const [feedback, setFeedback] = useState<{ error?: string; saved?: boolean }>({});
   const [invalidFields, setInvalidFields] = useState<ReportField[]>([]);
   const titleRef = useRef<HTMLInputElement>(null);
   const observedRef = useRef<HTMLTextAreaElement>(null);
   const expectedRef = useRef<HTMLTextAreaElement>(null);
 
   function updateField(field: ReportField, value: string) {
+    setFeedback({});
     setReport(previous => ({ ...previous, [field]: value }));
     setInvalidFields(previous => previous.filter(item => item !== field));
   }
 
   function submitReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const invalid = (Object.keys(report) as ReportField[]).filter(field => !report[field].trim());
-    setInvalidFields(invalid);
-    if (invalid.length) {
-      const refs = { title: titleRef, observed: observedRef, expected: expectedRef };
-      refs[invalid[0]].current?.focus();
-      return;
+    if (pending) return;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const intent = submitter?.getAttribute("value") === "generate" ? "generate" : "draft";
+    setFeedback({});
+    if (intent === "generate") {
+      const invalid = (Object.keys(report) as ReportField[]).filter(field => !report[field].trim());
+      setInvalidFields(invalid);
+      if (invalid.length) {
+        const refs = { title: titleRef, observedBehavior: observedRef, expectedBehavior: expectedRef };
+        refs[invalid[0]].current?.focus();
+        return;
+      }
+    } else {
+      setInvalidFields([]);
     }
-    router.push(`/sessions/${encodeURIComponent(sessionId)}/test`);
+    startTransition(async () => {
+      const result = await saveBugReport(session.id, report, intent);
+      setFeedback(result);
+    });
   }
 
   return (
@@ -60,7 +75,7 @@ export default function SessionReview({ sessionId }: { sessionId: string }) {
         <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
           <Link href="/dashboard">Dashboard</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Session #{sessionId}</span>
+          <span aria-current="page">Session #{String(session.sessionNumber).padStart(4, "0")}</span>
         </nav>
 
         <div className={styles.intro}>
@@ -75,74 +90,81 @@ export default function SessionReview({ sessionId }: { sessionId: string }) {
             <section className={styles.evidence} aria-labelledby="events-heading">
               <div className={styles.sectionHeading}>
                 <h2 id="events-heading">Recorded events</h2>
-                <span className={styles.eventCount}>4 events</span>
+                <span className={styles.eventCount}>{events.length} {events.length === 1 ? "event" : "events"}</span>
               </div>
-              <p className={styles.sectionHelp}>The steps that led to the unexpected change.</p>
               <ol className={styles.eventList} aria-label="Recorded events">
-                {recordedEvents.map((event, index) => (
-                  <li key={event.title} className={index === 3 ? styles.observation : undefined}>
-                    <span className={styles.eventNumber} aria-hidden="true">{index + 1}</span>
-                    <div className={styles.eventContent}>
-                      <div className={styles.eventTop}><h3>{event.title}</h3><time>{event.time}</time></div>
-                      <p>{event.detail}</p>
-                      {index === 3 && (
-                        <div className={styles.cartChange} aria-label="Cart count changed from 1 item to 0 items">
-                          <span>Cart items</span><s>1</s><span aria-hidden="true">→</span><strong>0</strong>
+                {events.map((event, index) => {
+                  const { title, detail } = formatEvent(event);
+                  return (
+                    <li key={event.id} className={event.type === "observation" ? styles.observation : undefined}>
+                      <span className={styles.eventNumber} aria-hidden="true">{index + 1}</span>
+                      <div className={styles.eventContent}>
+                        <div className={styles.eventTop}>
+                          <h3>{title}</h3>
+                          <time>{formatDuration(Math.floor(event.timestampMs / 1000))}</time>
                         </div>
-                      )}
-                    </div>
-                  </li>
-                ))}
+                        {event.type === "observation" ? (
+                          <div className={styles.valueChange}>
+                            <span>{demoElements[event.target].label}</span>
+                            <s>{event.previousValue}</s><span>→</span><strong>{event.currentValue}</strong>
+                          </div>
+                        ) : detail && <p>{detail}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
               </ol>
               <p className={styles.evidenceNote}>Recorded actions provide the steps. Your description adds what should have happened.</p>
             </section>
 
             <section className={styles.details} aria-labelledby="details-heading">
               <div className={styles.sectionHeading}><h2 id="details-heading">Bug details</h2></div>
-              <p className={styles.sectionHelp}>Give the test a clear outcome to check.</p>
               <div className={styles.fields}>
                 <div className={styles.field}>
                   <label htmlFor="bug-title">Bug title</label>
-                  <input ref={titleRef} id="bug-title" name="title" required value={report.title}
+                  <input ref={titleRef} id="bug-title" name="title" readOnly={pending} value={report.title}
                     onChange={event => updateField("title", event.target.value)}
                     aria-invalid={invalidFields.includes("title") || undefined}
                     aria-describedby={invalidFields.includes("title") ? "report-error" : undefined} />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="observed-behavior">What went wrong?</label>
-                  <textarea ref={observedRef} id="observed-behavior" name="observed" required rows={4} value={report.observed}
-                    onChange={event => updateField("observed", event.target.value)}
-                    aria-invalid={invalidFields.includes("observed") || undefined}
-                    aria-describedby={invalidFields.includes("observed") ? "report-error" : undefined} />
+                  <textarea ref={observedRef} id="observed-behavior" name="observedBehavior" readOnly={pending} rows={4} value={report.observedBehavior}
+                    onChange={event => updateField("observedBehavior", event.target.value)}
+                    aria-invalid={invalidFields.includes("observedBehavior") || undefined}
+                    aria-describedby={invalidFields.includes("observedBehavior") ? "report-error" : undefined} />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="expected-behavior">Expected behavior</label>
-                  <textarea ref={expectedRef} id="expected-behavior" name="expected" required rows={3} value={report.expected}
-                    onChange={event => updateField("expected", event.target.value)}
-                    aria-invalid={invalidFields.includes("expected") || undefined}
-                    aria-describedby={invalidFields.includes("expected") ? "report-error" : "expected-help"} />
+                  <textarea ref={expectedRef} id="expected-behavior" name="expectedBehavior" readOnly={pending} rows={3} value={report.expectedBehavior}
+                    onChange={event => updateField("expectedBehavior", event.target.value)}
+                    aria-invalid={invalidFields.includes("expectedBehavior") || undefined}
+                    aria-describedby={invalidFields.includes("expectedBehavior") ? "report-error" : "expected-help"} />
                   <p id="expected-help" className={styles.fieldHelp}>Describe the result a passing test should verify.</p>
                 </div>
               </div>
               {invalidFields.length > 0 && <p id="report-error" role="alert" className={styles.error}>Complete all three bug details before generating a test.</p>}
+              {feedback.error && <p className={styles.error} role="alert">{feedback.error}</p>}
             </section>
           </div>
 
           <section className={styles.summary} aria-labelledby="summary-heading">
             <h2 id="summary-heading">Recording summary</h2>
             <ul className={styles.summaryList}>
-              <li><strong>4</strong> events</li>
-              <li><strong>1</strong> page visited</li>
-              <li><span className={styles.summaryDot} aria-hidden="true" /><strong>0</strong> browser exceptions</li>
+              <li><strong>{events.length}</strong> {events.length === 1 ? "event" : "events"}</li>
+              <li>Duration <strong>{formatDuration(Math.floor(session.durationMs / 1000))}</strong></li>
+              <li><strong>{observations}</strong> {observations === 1 ? "observed change" : "observed changes"}</li>
             </ul>
           </section>
 
-
           <footer className={styles.actions}>
-            <div><Link href="/sessions/new" className={styles.backLink}><span aria-hidden="true">←</span>Back to Recording</Link><p>Opens a new recording.</p></div>
-            <button type="submit" className={styles.primaryButton}>Generate AI Test<span aria-hidden="true">✦</span></button>
+            <Link href="/sessions/new" className={styles.backLink}>Start new recording</Link>
+            <div className={styles.submitActions}>
+              <p role="status">{pending ? "Saving…" : feedback.saved ? "Draft saved." : ""}</p>
+              <button type="submit" value="draft" className={styles.saveButton} disabled={pending}>Save draft</button>
+              <button type="submit" value="generate" className={styles.primaryButton} disabled={pending}>Generate AI Test<span aria-hidden="true">✦</span></button>
+            </div>
           </footer>
-          <p className={styles.previewNote}>Frontend preview. Generate AI Test opens a sample test; no AI request is made. Edits stay on this page until you leave.</p>
         </form>
       </main>
     </div>

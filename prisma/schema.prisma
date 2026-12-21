@@ -13,6 +13,7 @@ datasource db {
 
 model RecordingSession {
   id  String @id @default(cuid())
+  sessionNumber Int @unique @default(autoincrement())
   durationMs  Int
   events  Json
   tests TestVersion[]
@@ -74,16 +75,19 @@ enum ExecutionOutcome {
 
 model ExecutionResult {
   id  String @id @default(cuid())
+  runNumber Int @unique @default(autoincrement())
   completedAt  DateTime @default(now())
   durationMs  Int
   outcome ExecutionOutcome
 
   steps Json
-  assertionFailure Json
+  assertionFailure Json?
   executionError  String?
 
   testVersionId String
   testVersion TestVersion @relation(fields: [testVersionId], references: [id])
+
+  @@index([testVersionId, completedAt])
 }
 
 // ─────────────────────────────────────────────
@@ -109,6 +113,6 @@ model GenerationAttempt {
   sessionId String
   session RecordingSession @relation(fields: [sessionId], references: [id])
 
-  testVersionId String @unique
-  testVersion TestVersion @relation(fields: [testVersionId], references: [id])
+  testVersionId String? @unique
+  testVersion TestVersion? @relation(fields: [testVersionId], references: [id])
 }

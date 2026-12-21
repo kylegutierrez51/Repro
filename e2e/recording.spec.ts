@@ -42,10 +42,11 @@ test("cancels discard then clears the recording on confirmation", async ({ page 
   await page.goto("/sessions/new");
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   const events = page.getByRole("list", { name: "Recorded events" }).getByRole("listitem");
-  const count = await events.count();
+  // Wait for the initial view, click, and effect-driven cart observation.
+  await expect(events).toHaveCount(3);
   await page.getByRole("button", { name: "Discard recording", exact: true }).click();
   await page.getByRole("button", { name: "Keep recording", exact: true }).click();
-  await expect(events).toHaveCount(count);
+  await expect(events).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Discard recording", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Discard recording", exact: true }).click();
   await page.getByRole("button", { name: "Discard", exact: true }).click();
@@ -59,12 +60,13 @@ test("continues with a preserved local recording summary", async ({ page }) => {
   await page.goto("/sessions/new");
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   const events = page.getByRole("list", { name: "Recorded events" }).getByRole("listitem");
-  const count = await events.count();
+  // Wait for the initial view, click, and effect-driven cart observation.
+  await expect(events).toHaveCount(3);
   await page.getByRole("button", { name: "Stop & continue", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Recording ready" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review recording", exact: true })).toHaveAttribute("href", "/sessions/0012");
+  await expect(page.getByRole("button", { name: "Review recording", exact: true })).toBeEnabled();
   await page.keyboard.press("Escape");
-  await expect(events).toHaveCount(count);
+  await expect(events).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Stop & continue", exact: true })).toBeFocused();
   await expect(page.getByRole("button", { name: "Resume recording", exact: true })).toBeVisible();
 });

@@ -3,36 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import styles from "./dashboard.module.css";
-import ThemeToggle from "@/app/theme/ThemeToggle";
-
-type Session = {
-  id: string;
-  title: string;
-  created: string;
-  status: "Bug reproduced" | "Execution error" | "Draft";
-  hasTest: boolean;
-};
-
-const sessions: Session[] = [
-  { id: "0012", title: "Cart resets", created: "2026-11-11", status: "Bug reproduced", hasTest: true },
-  { id: "0011", title: "Form validation", created: "2026-11-10", status: "Bug reproduced", hasTest: true },
-  { id: "0010", title: "Missing error msg", created: "2026-11-09", status: "Execution error", hasTest: true },
-  { id: "0009", title: "Checkout navigation", created: "2026-11-08", status: "Draft", hasTest: false },
-  { id: "0008", title: "Shipping country clears cart", created: "2026-11-07", status: "Bug reproduced", hasTest: true },
-  { id: "0007", title: "Quantity update loses items", created: "2026-11-06", status: "Bug reproduced", hasTest: true },
-  { id: "0006", title: "Checkout button stays disabled", created: "2026-11-05", status: "Execution error", hasTest: true },
-  { id: "0005", title: "Address form drops apartment number", created: "2026-11-04", status: "Bug reproduced", hasTest: true },
-  { id: "0004", title: "Cart total ignores quantity", created: "2026-11-03", status: "Bug reproduced", hasTest: true },
-  { id: "0003", title: "Back navigation clears address", created: "2026-11-02", status: "Draft", hasTest: false },
-  { id: "0002", title: "Empty cart allows checkout", created: "2026-11-01", status: "Bug reproduced", hasTest: true },
-  { id: "0001", title: "Required email accepts spaces", created: "2026-10-31", status: "Bug reproduced", hasTest: true },
-];
+import type { DashboardSession } from "@/lib/data/session";
 
 const statusClasses = {
   "Bug reproduced": styles.reproduced,
+  "Not reproduced": styles.draft,
   "Execution error": styles.error,
+  "Generation failed": styles.error,
+  "Test generated": styles.generated,
   Draft: styles.draft,
-};
+} satisfies Record<DashboardSession["status"], string>;
 
 function formatDate(date: string) {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -40,14 +20,14 @@ function formatDate(date: string) {
   });
 }
 
-export default function Dashboard() {
+export default function Dashboard({ sessions }: { sessions: DashboardSession[] }) {
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<"All" | Session["status"]>("All");
+  const [status, setStatus] = useState<"All" | DashboardSession["status"]>("All");
   const [pageIndex, setPageIndex] = useState(0);
   const searchTerm = query.trim().toLowerCase();
   const matchingSessions = sessions.filter(session => (
     (status === "All" || session.status === status)
-    && (session.title.toLowerCase().includes(searchTerm) || `#${session.id}`.includes(searchTerm))
+    && (session.title.toLowerCase().includes(searchTerm) || `#${session.number}`.includes(searchTerm) || session.id.toLowerCase().includes(searchTerm))
   ));
   const pageCount = Math.max(1, Math.ceil(matchingSessions.length / 4));
   const visibleSessions = matchingSessions.slice(pageIndex * 4, pageIndex * 4 + 4);
@@ -59,38 +39,19 @@ export default function Dashboard() {
   }
 
   return (
-    <div className={styles.page}>
-      <a className={styles.skipLink} href="#dashboard-main">Skip to sessions</a>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link className={styles.brand} href="/dashboard" aria-label="Repro home">
-            <span className={styles.brandMark} aria-hidden="true"><i /><i /></span>
-            Repro
-          </Link>
-          <nav aria-label="Main navigation">
-            <ThemeToggle />
-            <Link className={styles.currentNav} href="/dashboard" aria-current="page">Dashboard</Link>
-          </nav>
-        </div>
-      </header>
+    <>
+      <dl className={styles.metrics} aria-label="Session overview">
+        <div><dt>Total sessions</dt><dd aria-label="Total sessions">{sessions.length}</dd></div>
+        <div><dt>Tests generated</dt><dd aria-label="Tests generated">{sessions.reduce((count, session) => count + session.testCount, 0)}</dd></div>
+        <div><dt>Bugs reproduced</dt><dd className={styles.reproducedCount} aria-label="Bugs reproduced">{sessions.filter(session => session.status === "Bug reproduced").length}</dd></div>
+      </dl>
 
-      <main className={styles.main} id="dashboard-main">
-        <div className={styles.intro}>
-          <div>
-            <h1>Dashboard</h1>
-            <p>Record bugs and generate automated reproduction tests.</p>
-          </div>
-          <Link className={styles.newRecording} href="/sessions/new">
-            <span aria-hidden="true">+</span> New recording
-          </Link>
-        </div>
-
-        <dl className={styles.metrics} aria-label="Session overview">
-          <div><dt>Total sessions</dt><dd aria-label="Total sessions">{sessions.length}</dd></div>
-          <div><dt>Tests generated</dt><dd aria-label="Tests generated">{sessions.filter(session => session.hasTest).length}</dd></div>
-          <div><dt>Bugs reproduced</dt><dd className={styles.reproducedCount} aria-label="Bugs reproduced">{sessions.filter(session => session.status === "Bug reproduced").length}</dd></div>
-        </dl>
-
+      {sessions.length === 0 ? (
+        <section className={`${styles.surface} ${styles.emptyState}`}>
+          <h2>No recordings yet</h2>
+          <p>Start a new recording to save your first session.</p>
+        </section>
+      ) : (
         <section aria-labelledby="recent-sessions-heading" className={styles.sessions}>
           <div className={styles.sectionHeading}>
             <h2 id="recent-sessions-heading">Recent sessions</h2>
@@ -108,9 +69,9 @@ export default function Dashboard() {
                 <label htmlFor="session-status">Status</label>
                 <select id="session-status" value={status} onChange={event => { setStatus(event.target.value as typeof status); setPageIndex(0); }}>
                   <option value="All">All statuses</option>
-                  <option value="Bug reproduced">Bug reproduced</option>
-                  <option value="Execution error">Execution error</option>
-                  <option value="Draft">Draft</option>
+                  {Object.keys(statusClasses).map(label => (
+                    <option key={label} value={label}>{label}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -128,11 +89,11 @@ export default function Dashboard() {
                   )}
                   {visibleSessions.map(session => (
                     <tr key={session.id}>
-                      <td className={styles.sessionId}>#{session.id}</td>
+                      <td className={styles.sessionId}>#{session.number}</td>
                       <th scope="row" className={styles.bugTitle}>{session.title}</th>
                       <td className={styles.date}><time dateTime={session.created} title={session.created}>{formatDate(session.created)}</time></td>
                       <td><span className={`${styles.badge} ${statusClasses[session.status]}`}><span className={styles.statusDot} aria-hidden="true" />{session.status}</span></td>
-                      <td className={styles.action}><Link href={`/sessions/${session.id}${session.status === "Draft" ? "" : "/results"}`} aria-label={`View ${session.title}`}>View<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg></Link></td>
+                      <td className={styles.action}><Link href={session.href} aria-label={`View ${session.title} #${session.number}`}>View<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg></Link></td>
                     </tr>
                   ))}
                 </tbody>
@@ -149,8 +110,7 @@ export default function Dashboard() {
             </nav>
           </div>
         </section>
-        <p className={styles.demoNote}>Sample sessions. Start a new recording to capture a bug.</p>
-      </main>
-    </div>
+      )}
+    </>
   );
 }

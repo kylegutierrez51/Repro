@@ -36,7 +36,7 @@ test("still toggles when browser storage is unavailable", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-for (const route of ["/sessions/new", "/sessions/0012", "/sessions/0012/test", "/sessions/0012/results"]) {
+for (const route of ["/sessions/new", "/sessions/example-1", "/sessions/0012/test", "/sessions/0012/results"]) {
   test(`supports both themes and header placement on ${route}`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
