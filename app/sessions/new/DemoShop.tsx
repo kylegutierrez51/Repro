@@ -1,6 +1,7 @@
 import styles from "./recording.module.css";
 import { useEffect, useRef, useState } from "react";
 import { EventPayload } from "@/lib/schemas/recording";
+import { shippingCountries } from "@/lib/demo/elements";
 
 type DemoShopProps = { onEvent: (event: EventPayload) => void; resetKey: number };
 
@@ -11,7 +12,7 @@ export default function DemoShop({ onEvent, resetKey }: DemoShopProps) {
 function Shop({ onEvent }: Pick<DemoShopProps, "onEvent">) {
   const [cartCount, setCartCount] = useState(0);
   const [isCheckout, setIsCheckout] = useState(false);
-  const [country, setCountry] = useState("United States");
+  const [country, setCountry] = useState<string>(shippingCountries[0]);
   const previousCartCount = useRef(cartCount);
 
   useEffect(() => {
@@ -69,7 +70,7 @@ function Shop({ onEvent }: Pick<DemoShopProps, "onEvent">) {
             <div className={styles.orderLine}><span>Everyday canvas tote <small>Quantity: {cartCount}</small></span><strong>${(cartCount * 29.99).toFixed(2)}</strong></div>
             <label className={styles.countryLabel} htmlFor="shipping-country">Shipping country</label>
             <select id="shipping-country" className={styles.countrySelect} data-testid="shipping-country" value={country} onChange={event => changeCountry(event.target.value)}>
-              <option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option>
+              {shippingCountries.map(option => <option key={option}>{option}</option>)}
             </select>
             {cartCount === 0 && <p className={styles.emptyCart} role="status">Your cart is empty. Return to the product to add an item.</p>}
             <div className={styles.orderTotal}><span>Subtotal</span><strong>${(cartCount * 29.99).toFixed(2)}</strong></div>
@@ -97,7 +98,7 @@ function Shop({ onEvent }: Pick<DemoShopProps, "onEvent">) {
             <p className={styles.price}>$29.99 <span>USD</span></p>
             <div className={styles.colorChoice}><span aria-hidden="true" /> Coastal blue</div>
             <button className={styles.shopPrimary} data-testid="add-to-cart" onClick={addToCart}>Add to cart</button>
-            <button className={styles.shopSecondary} onClick={() => openCheckout("checkout")}>Checkout</button>
+            <button className={styles.shopSecondary} data-testid="checkout" onClick={() => openCheckout("checkout")}>Checkout</button>
             <p className={styles.shopNote}>A small shop. A reproducible bug.</p>
           </div>
         </div>}
