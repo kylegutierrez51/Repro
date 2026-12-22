@@ -1,16 +1,18 @@
+import { type DemoElementId } from "../demo/elements";
+
 export type TestAction =
   | {
       action: "click";
-      target: string;
+      target: DemoElementId;
     }
   | {
       action: "fill";
-      target: string;
+      target: DemoElementId;
       value: string;
     }
   | {
       action: "select";
-      target: string;
+      target: DemoElementId;
       value: string;
     }
   | {
@@ -21,18 +23,25 @@ export type TestAction =
 export type TestAssertion =
   | {
       type: "text_equals";
-      target: string;
+      target: DemoElementId;
       expected: string;
     }
   | {
       type: "visible";
-      target: string;
+      target: DemoElementId;
     }
   | {
       type: "not_visible";
-      target: string;
+      target: DemoElementId;
     }
   | {
       type: "url_equals";
       expected: string;
     };
+
+export interface TestSpecification {
+  name: string;
+  description: string;
+  steps: TestAction[];
+  assertion: TestAssertion;
+}

@@ -1,4 +1,6 @@
-import { TestAction, TestAssertion } from "@/lib/schemas/test-specification";
+import type { TestAction, TestAssertion } from "@/lib/schemas/test-specification";
+
+export const shippingCountries = ["United States", "Canada", "United Kingdom", "Australia"] as const;
 
 export interface ElementMetadata {
   testId: string;
